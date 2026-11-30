@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>生命・医学系指針ガイダンス 新旧差分</title>
+<title>生命・医学系指針・ガイダンス 新旧差分</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Serif JP","Literata",serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+a{color:var(--ins);text-underline-offset:3px}
 h1{font:600 clamp(28px,4vw,44px)/1.15 "Literata","Noto Serif JP",serif;margin:0 0 10px;text-wrap:balance}
 .lede{color:var(--mute);margin:0 0 22px;max-width:70ch}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -61,10 +62,11 @@ ins{color:var(--ins);background:var(--insbg);text-decoration:none;border-bottom:
 </head>
 <body>
 <header class="band">
-  <h1>生命・医学系指針ガイダンス 新旧差分</h1>
-  <p class="lede">令和6年4月1日版と令和8年11月30日版を、PDFから本文を取り出して文単位で突き合わせた結果です。書き換えは文字単位で、<del>削除</del>と<ins>追加</ins>を色分けしています。</p>
+  <h1>生命・医学系指針・ガイダンス 新旧差分</h1>
+  <p class="lede" id="lede">人を対象とする生命科学・医学系研究に関する倫理指針（本文）・ガイダンス・様式集の前回版と令和8年改正・改訂版を、文単位で突き合わせた結果です。書き換えは文字単位で、<del>削除</del>と<ins>追加</ins>を色分けしています。</p>
   <div class="tabs" role="group" aria-label="文書">
-    <button id="t-guidance" aria-pressed="true" data-doc="guidance">ガイダンス本文</button>
+    <button id="t-guideline" aria-pressed="true" data-doc="guideline">指針本文</button>
+    <button id="t-guidance" aria-pressed="false" data-doc="guidance">ガイダンス本文</button>
     <button id="t-forms" aria-pressed="false" data-doc="forms">様式集</button>
   </div>
   <div class="figs" id="figs"></div>
@@ -88,8 +90,14 @@ ins{color:var(--ins);background:var(--insbg);text-decoration:none;border-bottom:
 {
 const KINDS=['replace','insert','delete','wording'];
 const NAME={replace:'書き換え',insert:'追加',delete:'削除',wording:'字句のみ'};
+const DOCS=['guideline','guidance','forms'];
+const LEDE={
+  guideline:'倫理指針（本文）の令和5年3月27日一部改正版と令和8年8月27日一部改正版を、PDFから本文を取り出して文単位で突き合わせた結果です。書き換えは文字単位で、<del>削除</del>と<ins>追加</ins>を色分けしています（公式の<a href="https://www.mhlw.go.jp/content/001743403.pdf" target="_blank" rel="noopener">新旧対照表</a>・<a href="https://www.mhlw.go.jp/content/001743404.pdf" target="_blank" rel="noopener">施行通知</a>）。',
+  guidance:'ガイダンスの令和6年4月1日版と令和8年11月30日版を、PDFから本文を取り出して文単位で突き合わせた結果です。書き換えは文字単位で、<del>削除</del>と<ins>追加</ins>を色分けしています。',
+  forms:'様式集（Word）の令和6年4月1日版と令和8年11月30日版を、段落単位で突き合わせた結果です。書き換えは文字単位で、<del>削除</del>と<ins>追加</ins>を色分けしています。'
+};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cache={};let doc='guidance',data=null,sec='',shown=300;
+const cache={};let doc='guideline',data=null,sec='',shown=300;
 const $=id=>document.getElementById(id);
 function marked(d){
   return esc(d).replace(/\[-([\s\S]*?)-\]/g,'<del>$1</del>').replace(/\{\+([\s\S]*?)\+\}/g,'<ins>$1</ins>');
@@ -130,15 +138,18 @@ function render(){
 }
 async function show(name){
   doc=name;sec='';shown=300;
+  if(LEDE[name])$('lede').innerHTML=LEDE[name];
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.doc===name));
   try{data=await load(name);}catch(e){$('list').innerHTML='<p class="empty">データを読み込めませんでした。</p>';return;}
   header();render();
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.doc)));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.doc);show(b.dataset.doc);}));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(DOCS.includes(h)&&h!==doc)show(h);});
 KINDS.forEach(k=>$('k-'+k).addEventListener('change',()=>{shown=300;render();}));
 $('sec').addEventListener('change',e=>{sec=e.target.value;shown=300;header();render();});
 let t;$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{shown=300;render();},200);});
-show('guidance');
+const init=location.hash.slice(1);
+show(DOCS.includes(init)?init:'guideline');
 }
 </script>
 </body>
