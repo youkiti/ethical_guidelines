@@ -2,7 +2,7 @@
 
 「人を対象とする生命科学・医学系研究に関する倫理指針 ガイダンス」は、令和8年（2026年）11月30日に改訂されました（指針本体は2026年8月27日告示、12月1日施行）。このとき、ガイダンスの新旧対照表は公表されませんでした。そこで、前回版（令和6年4月1日）と今回版の全文の差分をコードで取りました。様式集（Word）も同じ方法で比較しています。
 
-- 差分ビューア：[`docs/index.html`](docs/index.html)（GitHub Pages を `docs/` で有効にすると、ブラウザで閲覧できます）
+- 差分ビューア：https://youkiti.github.io/ethical_guidelines/ （`docs/` を GitHub Pages で公開）
 - 差分の一覧（Markdown）：[`results/guidance/diff_summary.md`](results/guidance/diff_summary.md)、[`results/forms/diff_summary.md`](results/forms/diff_summary.md)
 - スクリプト：[`scripts/diff_guidance.py`](scripts/diff_guidance.py)
 
